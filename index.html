@@ -7,7 +7,33 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <main></main>
+    <main>
+      <div class="game-wrapper">
+        <div class="tile" row="0" col="0"></div>
+        <div class="tile" row="0" col="1"></div>
+        <div class="tile" row="0" col="2"></div>
+        <div class="tile" row="1" col="0"></div>
+        <div class="tile" row="1" col="1"></div>
+        <div class="tile" row="1" col="2"></div>
+        <div class="tile" row="2" col="0"></div>
+        <div class="tile" row="2" col="1"></div>
+        <div class="tile" row="2" col="2"></div>
+      </div>
+      <div class="control">
+        <div class="display-wrap">
+          <div class="display"></div>
+          <div class="score">
+            Current Score:
+            <div class="score-one"></div>
+            <div class="score-two"></div>
+          </div>
+        </div>
+        <div class="buttons">
+          <button id="new-round">New Round</button>
+          <button id="change-names">Change Names</button>
+        </div>
+      </div>
+    </main>
     <script src="./script.js"></script>
   </body>
 </html>

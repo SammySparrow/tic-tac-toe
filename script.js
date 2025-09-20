@@ -58,12 +58,13 @@ const gameBoard = (function () {
     }
   };
 
-  const clearBoard = () =>
-    (board = [
+  const clearBoard = () => {
+    board = [
       [0, 0, 0],
       [0, 0, 0],
       [0, 0, 0],
-    ]);
+    ];
+  };
 
   return {
     getBoard,
@@ -89,43 +90,108 @@ const playerProfiles = function (playerName, marker) {
 };
 
 const gameControl = (function () {
-  const playerOne = playerProfiles("Player One", 1);
-  const playerTwo = playerProfiles("Player Two", 2);
+  const playerOne = playerProfiles("Player One", "X");
+  const playerTwo = playerProfiles("Player Two", "O");
+
+  const rename = () => {
+    let nameOne = prompt("Enter a name for Player One", "Player One");
+    let nameTwo = prompt("Enter a name for Player Two", "Player Two");
+
+    playerOne.playerName = nameOne;
+    playerTwo.playerName = nameTwo;
+  };
 
   const players = [playerOne, playerTwo];
   let currentPlayer = players[0];
 
   const switchPlayers = () => {
-    if (currentPlayer == players[0]) {
-      currentPlayer = players[1];
-    } else {
-      currentPlayer = players[0];
-    }
+    currentPlayer == players[0]
+      ? (currentPlayer = players[1])
+      : (currentPlayer = players[0]);
   };
 
-  const takeTurn = (row, col) => {
+  const takeTurn = (row, col, square) => {
     if (gameBoard.validMoveCheck(row, col)) {
       return;
     }
 
     gameBoard.placeMarker(row, col, currentPlayer.marker);
+    docControl.uiMarker(square, currentPlayer, players);
     console.log(gameBoard.getBoard());
 
     if (gameBoard.winCondition(currentPlayer.marker)) {
       currentPlayer.increaseScore();
 
-      console.log(
-        `${
-          currentPlayer.playerName
-        } wins! Current Score: Player One: ${playerOne.getScore()} Player Two: ${playerTwo.getScore()}`
+      docControl.display(
+        `${currentPlayer.playerName} wins!`,
+        playerOne,
+        playerTwo
       );
-      gameBoard.clearBoard();
     } else if (gameBoard.fullBoardCheck()) {
-      console.log(`Draw! score score bleh blah bloh`);
-      gameBoard.clearBoard();
+      docControl.display("Draw", playerOne, playerTwo);
     } else {
       switchPlayers();
     }
   };
-  return { takeTurn };
+  return { takeTurn, rename };
 })();
+
+const docControl = (function () {
+  const docBoard = document.querySelector(".game-wrapper").childNodes;
+
+  const clearUI = () => {
+    gameBoard.clearBoard();
+    for (let i of docBoard) {
+      i.textContent = null;
+    }
+  };
+
+  const uiMarker = (square, player, players) => {
+    player == players[0]
+      ? (square.style.color = "#DB324D")
+      : (square.style.color = "#3DA5D9");
+    square.textContent = player.marker;
+  };
+
+  const display = (message, playerOne, playerTwo) => {
+    const displayMessage = document.querySelector(".display");
+    const displayScoreOne = document.querySelector(".score-one");
+    const displayScoreTwo = document.querySelector(".score-two");
+
+    displayMessage.textContent = message;
+    displayScoreOne.textContent = `${
+      playerOne.playerName
+    }: ${playerOne.getScore()}`;
+    displayScoreTwo.textContent = `${
+      playerTwo.playerName
+    }: ${playerTwo.getScore()}`;
+  };
+
+  return { clearUI, uiMarker, display };
+})();
+
+const uiBoard = document.querySelector(".game-wrapper");
+uiBoard.addEventListener("click", (e) => {
+  gameControl.takeTurn(
+    e.target.getAttribute("row"),
+    e.target.getAttribute("col"),
+    e.target
+  );
+});
+
+const controls = document.querySelector(".buttons");
+controls.addEventListener("click", (e) => {
+  let tar = e.target.getAttribute("id");
+
+  if (tar == "new-round") {
+    console.log("chekc");
+  } else if (tar == "change-names") {
+    console.log("huuuu");
+  }
+});
+
+// Clean up time
+// Make module for handling player profiles
+// Clean up winConditions
+// Organise into logical flow
+// Refactor modules so they only handle one responsibility (Players, profiles, game logic & DOM)
