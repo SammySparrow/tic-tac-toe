@@ -48,6 +48,11 @@ main {
   width: 20vw;
   height: 15vh;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 12px;
 }
 
 .score {

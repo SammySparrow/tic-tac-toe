@@ -1,3 +1,5 @@
+// --- BOARD CONTROL --- //
+
 const gameBoard = (function () {
   let board = [
     [0, 0, 0],
@@ -10,6 +12,8 @@ const gameBoard = (function () {
   const validMoveCheck = (row, col) => {
     if (board.at(row).at(col) != 0) {
       return true;
+    } else {
+      return false;
     }
   };
 
@@ -23,7 +27,6 @@ const gameBoard = (function () {
         return true;
       }
     }
-
     // If marker is found in the same index in all three rows
     for (let i = 0; i < 3; i++) {
       if (
@@ -34,7 +37,6 @@ const gameBoard = (function () {
         return true;
       }
     }
-
     // Diagonals
     if (
       (board.at(0).at(0) == marker &&
@@ -49,11 +51,7 @@ const gameBoard = (function () {
   };
 
   const fullBoardCheck = () => {
-    if (
-      board.at(0).every((i) => i != 0) &&
-      board.at(1).every((i) => i != 0) &&
-      board.at(2).every((i) => i != 0)
-    ) {
+    if (board.every((row) => row.every((index) => index !== 0))) {
       return true;
     }
   };
@@ -76,6 +74,8 @@ const gameBoard = (function () {
   };
 })();
 
+// PLAYER CREATION //
+
 const playerProfiles = function (playerName, marker) {
   let score = 0;
   const increaseScore = () => score++;
@@ -89,7 +89,9 @@ const playerProfiles = function (playerName, marker) {
   };
 };
 
-const gameControl = (function () {
+// PLAYER MANAGER //
+
+const playerManager = (function () {
   const playerOne = playerProfiles("Player One", "X");
   const playerTwo = playerProfiles("Player Two", "O");
 
@@ -101,7 +103,13 @@ const gameControl = (function () {
     playerTwo.playerName = nameTwo;
   };
 
-  const players = [playerOne, playerTwo];
+  return { playerOne, playerTwo, rename };
+})();
+
+// GAME CONTROL //
+
+const gameControl = (function () {
+  const players = [playerManager.playerOne, playerManager.playerTwo];
   let currentPlayer = players[0];
 
   const switchPlayers = () => {
@@ -111,30 +119,36 @@ const gameControl = (function () {
   };
 
   const takeTurn = (row, col, square) => {
-    if (gameBoard.validMoveCheck(row, col)) {
+    if (
+      gameBoard.validMoveCheck(row, col) ||
+      gameBoard.winCondition(currentPlayer.marker)
+    ) {
       return;
     }
 
     gameBoard.placeMarker(row, col, currentPlayer.marker);
     docControl.uiMarker(square, currentPlayer, players);
-    console.log(gameBoard.getBoard());
 
     if (gameBoard.winCondition(currentPlayer.marker)) {
       currentPlayer.increaseScore();
 
       docControl.display(
         `${currentPlayer.playerName} wins!`,
-        playerOne,
-        playerTwo
+        players[0],
+        players[1]
       );
+      return;
     } else if (gameBoard.fullBoardCheck()) {
-      docControl.display("Draw", playerOne, playerTwo);
+      docControl.display("Draw", players[0], players[1]);
+      return;
     } else {
       switchPlayers();
     }
   };
-  return { takeTurn, rename };
+  return { takeTurn };
 })();
+
+// --- DOM CONTROL --- //
 
 const docControl = (function () {
   const docBoard = document.querySelector(".game-wrapper").childNodes;
@@ -184,9 +198,10 @@ controls.addEventListener("click", (e) => {
   let tar = e.target.getAttribute("id");
 
   if (tar == "new-round") {
-    console.log("chekc");
+    docControl.clearUI();
+    gameBoard.clearBoard();
   } else if (tar == "change-names") {
-    console.log("huuuu");
+    playerManager.rename();
   }
 });
 
